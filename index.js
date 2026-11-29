@@ -26,7 +26,7 @@
 //
 // ══════════════════════════════════════════════════════════
 
-//Modulos
+const http=require('http');const PORT=Number(process.env.PORT)||10000;const healthServer=http.createServer((req,res)=>{if(req.method==='GET'&&(req.url==='/'||req.url==='/health')){res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8'});return res.end('NaufraBot is running');}res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'});res.end('Not found');});healthServer.listen(PORT,'0.0.0.0',()=>console.log('Health server listening on 0.0.0.0:'+PORT));//Modulos
 // 📡 Modo de conexión (web / android / business). Va ANTES de Baileys. Ver /modoconexion
 const _conexion = require('./settings/lib/conexion.js')
 // 👁️ Vista única: guardado al llegar, /revelar y stickers de vista única
@@ -46,7 +46,7 @@ const { default: makeWASocket,
 const fs = require('fs')
 const { Boom } = require('@hapi/boom')
 const NodeCache = require("node-cache")
-const readline = require("readline")
+// readline no se usa: el número se toma de PHONE_NUMBER en Render.
 const PhoneNumber = require('awesome-phonenumber')
 const cfonts = require('cfonts');
 const fetch = require('node-fetch')
@@ -55,7 +55,7 @@ const util = require("util")
 const speed = require("performance-now");
 const mimetype = require('mime-types')
 const { exec, spawn, execSync } = require("child_process")
-let phoneNumber = "5199999999"; // cambiar número
+// PHONE_NUMBER se lee de variables de entorno para Render.
 const axios = require("axios")
  const ffmpeg = require('fluent-ffmpeg')
  
@@ -204,27 +204,7 @@ async function startProo() {
     syncFullHistory: false,
   });
   if (!Naufra.authState.creds.registered) {
-    let number
-    if (process.env.NAUFRA_NUMERO) {
-      // Sub-bot: el número viene del panel web
-      number = String(process.env.NAUFRA_NUMERO)
-      await new Promise((r) => setTimeout(r, 2500)) // dejamos que el socket arranque
-    } else {
-      const rl = readline.createInterface({ input: process.stdin, output: process.stdout })
-      const question = (text) => new Promise((resolve) => rl.question(text, resolve))
-      number = await question(
-        chalk.cyan("📱 Escribe tu número de WhatsApp con código de país (solo números): ")
-      );
-      rl.close();
-    }
-    number = number.replace(/[^0-9]/g, "");
-
-    if (!number) {
-      console.log(chalk.red("❌ Número inválido."));
-      process.exit(1);
-    }
-
-    console.log(chalk.yellow("⌛ Solicitando código de vinculación..."));
+    const rawNumber=(ES_SUBBOT&&process.env.NAUFRA_NUMERO)?String(process.env.NAUFRA_NUMERO):String(process.env.PHONE_NUMBER||"");const number=rawNumber.replace(/[^0-9]/g,"");if(!number){console.error(chalk.red("❌ Falta el número. Configura PHONE_NUMBER en Render con código de país, solo dígitos."));return;}if(!/^\d{8,15}$/.test(number)){console.error(chalk.red("❌ PHONE_NUMBER no válido. Usa número internacional de 8 a 15 dígitos."));return;}console.log(chalk.yellow("⌛ Solicitando código de vinculación..."));
     try {
       const code = await Naufra.requestPairingCode(number);
       console.log(chalk.bgGreen.black("✅ CÓDIGO DE VINCULACIÓN:"), chalk.white(code));
