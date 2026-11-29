@@ -203,7 +203,7 @@ async function startProo() {
     msgRetryCounterCache,
     syncFullHistory: false,
   });
-  if (!Naufra.authState.creds.registered) {
+  Naufra.ev.on("creds.update", saveCreds); if (!Naufra.authState.creds.registered) { await Promise.race([new Promise(resolve => Naufra.ev.on("connection.update", function waitForQR(u) { if (u.qr || u.connection === "close") { Naufra.ev.off("connection.update", waitForQR); resolve(); } })), new Promise(resolve => setTimeout(resolve, 15000))]);
     const rawNumber=(ES_SUBBOT&&process.env.NAUFRA_NUMERO)?String(process.env.NAUFRA_NUMERO):String(process.env.PHONE_NUMBER||"");const number=rawNumber.replace(/[^0-9]/g,"");if(!number){console.error(chalk.red("❌ Falta el número. Configura PHONE_NUMBER en Render con código de país, solo dígitos."));return;}if(!/^\d{8,15}$/.test(number)){console.error(chalk.red("❌ PHONE_NUMBER no válido. Usa número internacional de 8 a 15 dígitos."));return;}console.log(chalk.yellow("⌛ Solicitando código de vinculación..."));
     try {
       const code = await Naufra.requestPairingCode(number);
@@ -241,7 +241,7 @@ async function startProo() {
 
   // Guardar credenciales cuando se actualicen
   global.__naufraSock = Naufra   // para los avisos del panel
-  Naufra.ev.on("creds.update", saveCreds);
+  // Credenciales ya registradas antes de vincular
 
 
 
